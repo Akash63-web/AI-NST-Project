@@ -139,7 +139,8 @@ def index():
                 
                 result_image = result_filename
             except Exception as e:
-                error = str(e)
+                app.logger.exception("STYLE TRANSFER FAILED")
+                error = f"Style transfer failed: {str(e)}"
     else:
         if not content_filename:
             error = 'Please upload content image'
