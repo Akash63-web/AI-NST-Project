@@ -28,14 +28,32 @@ class UploadForm(FlaskForm):
     style = FileField('Style Image')
     content_path = HiddenField()
     style_path = HiddenField()
-    alpha = FloatField('Alpha', default=1.0)
+    alpha = FloatField('Alpha', default=0.6)
     submit = SubmitField('Transfer Style')
-
+ 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-encoder = VGGEncoder('vgg_normalised.pth').to(device)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+VGG_PATH = os.path.join(BASE_DIR, "vgg_normalised.pth")
+
+DECODER_PATH = os.path.join(
+    BASE_DIR,
+    "experiment",
+    "content_weight_2_style_weight_3",
+    "decoder_5.pth"
+)
+
+encoder = VGGEncoder(VGG_PATH).to(device)
 decoder = Decoder().to(device)
-decoder.load_state_dict(torch.load('C:\\Users\\akash\\OneDrive\\Desktop\\Prime\\Projects\\NST_Code\\experiment\\content_weight_2_style_weight_3\\decoder_5.pth', map_location=device))
+
+checkpoint = torch.load(
+    DECODER_PATH,
+    map_location=device,
+    weights_only=True
+)
+
+decoder.load_state_dict(checkpoint)
 
 encoder.eval()
 decoder.eval()
